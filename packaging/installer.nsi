@@ -41,6 +41,7 @@ Function .onInit
   ; 用系统 API 获取本机架构，避免把 ARM64 包装在 Intel / AMD 电脑上。
   !if "${ARCH}" == "arm64"
     System::Call 'kernel32::IsWow64Process2(p -1, *i .r0, *i .r1) i.r2'
+    IntOp $1 $1 & 0xFFFF
     ${If} $2 != 1
     ${OrIf} $1 != 0xaa64
       MessageBox MB_ICONSTOP "This build requires Windows on ARM64."

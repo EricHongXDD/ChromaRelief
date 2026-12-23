@@ -4,9 +4,9 @@
 
 ## Requirements · 环境
 
-Use a native Go 1.26 toolchain and Python 3.10 or later. The build scripts use the Python standard library. A first build fetches Go modules and one [pinned ONNX Runtime archive](../scripts/runtime-lock.json) for your platform. The script checks its size and SHA-256 before extracting the library and its notices. No Node toolchain or Wails CLI is required.
+Use a native Go 1.26 or later toolchain and Python 3.10 or later. The build scripts use the Python standard library. A first build fetches Go modules and one [pinned ONNX Runtime archive](../scripts/runtime-lock.json) for your platform. The script checks its size and SHA-256 before extracting the library and its notices. No Node toolchain or Wails CLI is required.
 
-使用目标平台原生 Go 1.26 工具链和 Python 3.10 或更新版本。首次构建会下载 Go 依赖及对应架构的 ONNX Runtime，并校验文件长度和 SHA-256。桌面资源直接嵌入 Go 程序，无需启动前端服务。每个工作目录同一时间只为一种平台准备运行库。
+使用目标平台原生 Go 1.26 或更新工具链（发布流程固定为 1.27.5）和 Python 3.10 或更新版本。首次构建会下载 Go 依赖及对应架构的 ONNX Runtime，并校验文件长度和 SHA-256。桌面资源直接嵌入 Go 程序，无需启动前端服务。每个工作目录同一时间只为一种平台准备运行库。
 
 | Host / 系统 | Build / 编译 | Packaging / 打包 |
 | --- | --- | --- |

@@ -4,10 +4,11 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"github.com/ebitengine/purego"
 	"runtime"
 	"sync"
 	"unsafe"
+
+	"github.com/ebitengine/purego"
 )
 
 // ONNX Runtime C 接口第 20 版的固定函数表，仅使用 CPU。模型与运行库按随包摘要校验，
@@ -30,7 +31,7 @@ const (
 )
 
 type portraitCPU struct {
-	api [101]uintptr
+	api []uintptr
 
 	env, mem uintptr
 	sessions map[*portraitModel]uintptr
@@ -86,8 +87,12 @@ func openPortraitCPU() (*portraitCPU, error) {
 	if table == 0 {
 		return nil, errors.New("识别组件版本不兼容")
 	}
-	c := &portraitCPU{sessions: make(map[*portraitModel]uintptr)}
-	copy(c.api[:], ortTable(table, len(c.api)))
+	// 成功时运行库在整个进程中保持加载，直接读取其静态表。
+	// 避免从外部地址整块复制函数表触发 Go 1.26.0 的 amd64 编译器错误。
+	c := &portraitCPU{
+		api:      ortTable(table, ortReleaseOptions+1),
+		sessions: make(map[*portraitModel]uintptr),
+	}
 	id := &[]byte("ChromaRelief\x00")[0]
 	if e = c.call(ortCreateEnv, 3, uintptr(unsafe.Pointer(id)), uintptr(unsafe.Pointer(&c.env))); e != nil {
 		return nil, e
