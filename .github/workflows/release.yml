@@ -78,9 +78,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends nsis 7zip
+          # 不同发行版将 7-Zip 安装为 7z 或 7zz。
+          extractor="$(command -v 7z || command -v 7zz)"
           for arch in x64 arm64; do
             python3 scripts/build.py --version "$VERSION" --target "windows-$arch" --package-only
-            7zz x -so "dist/chromarelief-windows-$arch-setup.exe" ChromaRelief.exe | cmp - "dist/chromarelief-windows-$arch.exe"
+            folder="$(mktemp -d)"
+            "$extractor" x -y "-o$folder" "dist/chromarelief-windows-$arch-setup.exe" -ir'!ChromaRelief.exe'
+            payload="$(find "$folder" -type f -name ChromaRelief.exe -print)"
+            test -s "$payload"
+            cmp "$payload" "dist/chromarelief-windows-$arch.exe"
           done
           python3 scripts/verify_release.py
           python3 scripts/verify_release.py --check
