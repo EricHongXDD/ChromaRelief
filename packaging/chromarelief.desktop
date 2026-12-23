@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ChromaRelief
+GenericName=Multi-filament relief designer
+GenericName[zh_CN]=多色浮雕设计工具
+Comment=Design layered 3MF prints from an image
+Comment[zh_CN]=将图片转换为多材料叠色浮雕工程
+Icon=chromarelief
+Exec=chromarelief
+Terminal=false
+StartupNotify=true
+Categories=Graphics;3DGraphics;

@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.onnx binary
+*.png binary
+*.ico binary
+*.icns binary
+*.jpg binary
+*.webp binary
+*.exe binary
+*.zip binary
+*.dll binary
+*.ttf binary

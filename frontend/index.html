@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ChromaRelief</title>
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="studio.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="relight.js"></script>
+    <script defer src="studio.js"></script>
+    <script defer src="relief.js"></script>
+    <script defer src="inventory.js"></script>
+    <script defer src="plate.js"></script>
+    <script defer src="profiles.js"></script>
+    <script defer src="portraits.js"></script>
+    <script defer src="start.js"></script>
+  </head>
+  <body>
+    <header id="top">
+      <div class="brand"><img src="icon.png" width="31" height="31" alt="" />ChromaRelief</div>
+      <span class="separator"></span>
+      <button id="open" class="outline" data-tip="打开图片  Ctrl+O|Open image  Ctrl+O">
+        <i data-icon="folder"></i><span data-en="Open image">打开图片</span>
+      </button>
+      <div class="document">
+        <span id="fileinfo"></span><span id="demoTag" data-en="Sample">示例</span>
+      </div>
+      <div class="actions">
+        <button
+          id="save"
+          class="icon"
+          data-tip="保存预览图  Ctrl+Shift+S|Save PNG  Ctrl+Shift+S"
+          disabled
+        >
+          <i data-icon="photo"></i>
+        </button>
+        <button id="export" class="primary" disabled data-tip="导出 3MF  Ctrl+S|Export 3MF  Ctrl+S">
+          <i data-icon="export"></i><span data-en="Export 3MF">导出 3MF</span>
+        </button>
+      </div>
+      <div id="window" hidden>
+        <button class="icon" data-tip="最小化|Minimize" id="minimize">
+          <i data-icon="minimize"></i>
+        </button>
+        <button class="icon" data-tip="最大化或还原|Maximize or restore" id="maximize">
+          <i data-icon="maximize"></i>
+        </button>
+        <button class="icon" data-tip="关闭|Close" id="closeApp"><i data-icon="close"></i></button>
+      </div>
+    </header>
+    <div id="workspace">
+      <aside id="rail">
+        <button id="useStock" data-tip="九色选七色|Choose seven of nine" aria-pressed="true">
+          <i data-icon="palette"></i><span data-en="Match">智能选色</span>
+        </button>
+        <button id="usePlate" data-tip="调色盘五色 + 丝绸金|CMYKW + Silk+ Gold" aria-pressed="false">
+          <i data-icon="stack"></i><span data-en="Relief">矢量浮雕</span>
+        </button>
+        <hr />
+        <button id="materials" data-tip="管理 Lumina 耗材档案|Manage Lumina profiles">
+          <i data-icon="spool"></i><span data-en="Filament">耗材库</span>
+        </button>
+        <div class="grow"></div>
+        <button id="demo" class="solo" data-tip="打开示例|Open sample">
+          <i data-icon="landscape"></i>
+        </button>
+        <button id="language" class="solo" data-tip="Switch to English|切换到中文">
+          <i data-icon="language"></i>
+        </button>
+        <button id="theme" class="solo" data-tip="切换明暗主题|Toggle color theme">
+          <i data-icon="moon"></i>
+        </button>
+        <button id="about" class="solo" data-tip="关于与快捷键|About & shortcuts">
+          <i data-icon="info"></i>
+        </button>
+      </aside>
+      <main id="viewer">
+        <div class="viewbar">
+          <div class="segments" id="tabs" role="group" data-tip="预览模式|Preview mode">
+            <button data-mode="orig"><i data-icon="photo"></i><span data-en="Source">原图</span></button>
+            <button data-mode="split" aria-pressed="true">
+              <i data-icon="split"></i><span data-en="Compare">对比</span>
+            </button>
+            <button data-mode="preview">
+              <i data-icon="layers"></i><span data-en="Blend">叠色</span>
+            </button>
+            <button data-mode="heat"><i data-icon="heat"></i><span data-en="Error">色差</span></button>
+            <button data-mode="map" id="editMap" hidden>
+              <i data-icon="map"></i><span data-en="Regions">分区</span>
+            </button>
+            <button data-mode="layers" hidden>
+              <i data-icon="slice"></i><span data-en="Layers">分层</span>
+            </button>
+            <button data-mode="model" id="look" hidden><i data-icon="cube"></i><span>3D</span></button>
+            <button id="areaTab" data-mode="areas" hidden>
+              <i data-icon="face"></i><span data-en="Masks">人像</span>
+            </button>
+          </div>
+          <button class="icon" id="expand" data-tip="专注模式  F|Focus mode  F" aria-pressed="false">
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+        <div id="stage">
+          <div id="canvasBox" hidden>
+            <img alt="" id="photo" draggable="false" />
+            <canvas id="result"></canvas>
+            <canvas id="model" hidden></canvas>
+            <span class="label" id="left" data-en="Source">原图</span
+            ><span class="label" id="right" data-en="Blend">叠色</span>
+            <div
+              id="rule"
+              tabindex="0"
+              role="slider"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+              data-tip="拖动比较原图和叠色|Drag to compare"
+            >
+              <span><i data-icon="drag"></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="dock">
+          <div id="legend" hidden><span>ΔE</span><i></i><span>20+</span></div>
+          <div id="regionKey" hidden>
+            <i></i><span data-en="Skin">肤色</span><i></i><span data-en="Hair">发丝</span><i></i
+            ><span data-en="Protected">保护区</span>
+          </div>
+          <div id="slices" hidden>
+            <output id="layerText"></output
+            ><input
+              id="layer"
+              type="range"
+              min="1"
+              max="16"
+              value="13"
+              data-tip="打印层|Print layer"
+            /><output id="layerZ"></output>
+          </div>
+          <div id="lighting" hidden>
+            <button id="normal" data-tip="正视|Front view" class="icon"><i data-icon="front"></i></button
+            ><button id="angle" data-tip="透视|Angled view" class="icon"><i data-icon="cube"></i></button
+            ><span class="separator"></span> <i data-icon="sun"></i
+            ><input
+              type="range"
+              min="0"
+              max="360"
+              value="225"
+              id="sun"
+              data-tip="光照方向|Light angle"
+            /><select id="gain" data-tip="预览高度倍率|Height scale">
+              <option value="1">Z ×1</option>
+              <option value="3">Z ×3</option>
+              <option value="6">Z ×6</option>
+            </select>
+          </div>
+          <div id="zoom">
+            <button class="icon" id="minus" data-tip="缩小|Zoom out"><i data-icon="minus"></i></button>
+            <button id="percent" data-tip="适应窗口  0|Fit view  0">100%</button>
+            <button class="icon" id="plus" data-tip="放大|Zoom in"><i data-icon="plus"></i></button>
+            <span class="separator"></span
+            ><button class="icon" id="fit" data-tip="适应窗口  0|Fit view  0">
+              <i data-icon="fit"></i>
+            </button>
+          </div>
+        </div>
+        <div id="inspector">
+          <i data-icon="dropper"></i>
+          <div id="pixel"></div>
+          <div id="recipe"></div>
+        </div>
+        <div id="busy" hidden role="status">
+          <div class="spinner"></div>
+          <span id="busyText"></span><button id="abort" data-en="Cancel">取消</button>
+        </div>
+        <div id="message" hidden role="status"></div>
+      </main>
+      <aside id="panel">
+        <nav id="panelTabs" role="tablist">
+          <button
+            id="choiceTab"
+            role="tab"
+            aria-controls="choice"
+            aria-selected="true"
+            data-en="Palette"
+          >
+            配色
+          </button>
+          <button
+            id="settingsTab"
+            role="tab"
+            aria-controls="settings"
+            aria-selected="false"
+            data-en="Settings"
+          >
+            参数
+          </button>
+          <button
+            id="reliefTab"
+            role="tab"
+            aria-controls="relief"
+            aria-selected="false"
+            data-en="Relief"
+          >
+            浮雕
+          </button>
+        </nav>
+        <div id="scroll">
+          <section id="choice" role="tabpanel">
+            <div class="group">
+              <div class="heading">
+                <h2 id="heading" data-en="Recommended">推荐组合</h2>
+                <span class="badge" id="tag"></span>
+              </div>
+              <div id="colorBand"></div>
+              <div id="metrics"></div>
+              <button class="full outline" id="rankBtn">
+                <i data-icon="list"></i><span data-en="Compare palettes">查看组合排名</span
+                ><span id="total"></span><i data-icon="right"></i>
+              </button>
+            </div>
+            <div class="group">
+              <div class="heading">
+                <h2 data-en="Filament slots">耗材槽位</h2>
+                <button class="link" data-materials>
+                  <i data-icon="tune"></i><span data-en="Manage">管理</span>
+                </button>
+              </div>
+              <div id="slots"></div>
+              <div id="except"></div>
+              <label class="toggle"
+                ><span data-en="Require Cotton White">必选棉花白</span
+                ><input type="checkbox" id="white" checked
+              /></label>
+            </div>
+          </section>
+          <section id="settings" role="tabpanel" hidden>
+            <div class="group">
+              <div class="heading">
+                <h2 data-en="Color blending">叠色设置</h2>
+                <button class="link" id="reset">
+                  <i data-icon="reset"></i><span data-en="Reset">重置</span>
+                </button>
+              </div>
+              <label class="field"
+                ><span data-en="Color layers">叠色层数</span
+                ><select id="layers"></select
+              ></label>
+              <label class="field"
+                ><span data-en="Layer height">层高</span
+                ><select id="height"></select
+              ></label>
+              <label class="field"
+                ><span data-en="Sample grid">分析网格</span
+                ><select id="size"></select
+              ></label>
+            </div>
+            <div class="group">
+              <h2 data-en="Printing">打印设置</h2>
+              <label class="field"
+                ><span data-en="Long edge">长边</span
+                ><span class="unit"
+                  ><input id="length" type="number" min="15" max="210" value="150" />mm</span
+                ></label
+              >
+              <label class="field"
+                ><span data-en="Orientation">观赏面</span
+                ><select id="face">
+                  <option value="down" data-en="Face down">朝下 · 镜像</option>
+                  <option value="up" data-en="Face up">朝上</option>
+                </select></label
+              >
+              <label class="field"
+                ><span data-en="White base">白色背板</span
+                ><select id="base"></select
+              ></label>
+            </div>
+          </section>
+          <section id="relief" role="tabpanel" hidden>
+            <div class="group">
+              <label class="toggle"
+                ><h2 data-en="Raised regions">分区浮雕</h2>
+                <input type="checkbox" id="raised"
+              /></label>
+              <div
+                class="muted"
+                id="offTip"
+                data-en="Set heights on the region map, then inspect the result in 3D."
+              >
+                开启后可点选分区调整高度，旋转查看立体效果。
+              </div>
+            </div>
+            <div id="controls" hidden>
+              <div class="group">
+                <div class="heading">
+                  <h2 data-en="Height · mm">分区高度 · mm</h2>
+                  <div>
+                    <button class="icon" id="auto" data-tip="自动分区|Auto segment">
+                      <i data-icon="wand"></i>
+                    </button>
+                    <button class="icon" id="undo" data-tip="撤销|Undo"><i data-icon="undo"></i></button>
+                  </div>
+                </div>
+                <div id="zones"></div>
+                <label class="field"
+                  ><span data-en="Selection">选区工具</span
+                  ><select id="tool">
+                    <option value="zone" data-en="Region">连通区域</option>
+                    <option value="wand" data-en="Similar colors">相近颜色</option>
+                    <option value="brush" data-en="Brush · 5 px">画笔 · 5 格</option>
+                  </select></label
+                >
+                <label class="field"
+                  ><span data-en="Selection Z">选区高度</span
+                  ><span class="unit"
+                    ><input id="localZ" type="number" step=".08" max="6" disabled />mm</span
+                  ></label
+                >
+                <div id="applyZone"></div>
+              </div>
+              <div class="group">
+                <h2 data-en="Accent filament">独立装饰色</h2>
+                <label class="field"
+                  ><span data-en="Filament">耗材</span
+                  ><select id="accent">
+                    <option value="" data-en="Blend all">全部混色</option>
+                    <option value="9" data-en="Silk+ Gold 13405">丝绸金 · 13405</option>
+                  </select></label
+                >
+                <label class="field"
+                  ><span data-en="Apply to">应用范围</span
+                  ><select id="scope">
+                    <option value="yellow" data-en="Golden areas">金黄色图案</option>
+                    <option value="both" data-en="Text & details">文字与装饰</option>
+                    <option value="text" data-en="Text only">仅文字</option>
+                    <option value="decor" data-en="Details only">仅装饰</option>
+                  </select></label
+                >
+              </div>
+              <div class="group">
+                <label class="toggle"
+                  ><span data-en="Adaptive layers">分段层高</span
+                  ><input type="checkbox" id="adaptive" checked
+                /></label>
+                <div id="tip" class="muted"></div>
+                <div id="saved"></div>
+                <div id="schedule" class="pills"></div>
+              </div>
+            </div>
+          </section>
+          <section id="plate" hidden>
+            <div class="group">
+              <div class="heading">
+                <h2 data-en="CMYKW + Gold">五色调色盘 + 金</h2>
+                <button class="link" data-materials>
+                  <i data-icon="tune"></i><span data-en="Profiles">档案</span>
+                </button>
+              </div>
+              <div id="plateColors"></div>
+              <div id="plateState" class="muted"></div>
+              <button class="outline full" data-materials id="addProfiles">
+                <i data-icon="plus"></i><span data-en="Import Lumina profiles">导入 Lumina 档案</span>
+              </button>
+            </div>
+            <div class="group">
+              <div class="heading">
+                <h2 data-en="Vector relief">矢量浮雕</h2>
+                <button class="link" id="plateReset">
+                  <i data-icon="reset"></i><span data-en="Reset">重置</span>
+                </button>
+              </div>
+              <label class="field"
+                ><span data-en="Layout">版式</span
+                ><select id="layout">
+                  <option value="-1" data-en="Auto">自动识别</option>
+                  <option value="0" data-en="Color art">通用彩绘</option>
+                  <option value="3" data-en="Red & gold">通用红金</option>
+                  <option value="1" data-en="Spring Fortune">福运盈门</option>
+                  <option value="2" data-en="Spring Festival">三阳开泰</option>
+                </select></label
+              >
+              <label class="field"
+                ><span data-en="Long edge">长边</span
+                ><span class="unit"
+                  ><input id="long" type="number" min="40" max="244" step="0.1" value="240" />mm</span
+                ></label
+              >
+              <label class="field"
+                ><span data-en="Color layers">人物叠色</span
+                ><select id="depth">
+                  <option value="5" data-en="5 · Balanced">5 层 · 均衡</option>
+                  <option value="10" data-en="10 · Fine">10 层 · 精细</option>
+                </select></label
+              >
+              <label class="field"
+                ><span data-en="Sampling">采样精度</span
+                ><select id="pitch">
+                  <option value="0.1066666667" data-en="Fine · 0.107 mm">精细 · 0.107 mm</option>
+                  <option value="0.14" selected data-en="Normal · 0.14 mm">标准 · 0.14 mm</option>
+                  <option value="0.2" data-en="Fast · 0.20 mm">快速 · 0.20 mm</option>
+                </select></label
+              >
+              <label class="field"
+                ><span data-en="Merge small areas">小色块合并</span
+                ><select id="merge">
+                  <option value="1.5" data-en="Light">轻度</option>
+                  <option value="3" selected data-en="Balanced">均衡</option>
+                  <option value="4.5" data-en="Strong">增强</option>
+                </select></label
+              >
+            </div>
+            <div class="group" id="vectorStats" hidden>
+              <h2 data-en="Geometry">模型统计</h2>
+              <div class="pair">
+                <span data-en="Merged areas">合并色块</span><strong id="removed"></strong>
+              </div>
+              <div class="pair">
+                <span data-en="Contour edges">轮廓边</span><strong id="edges"></strong>
+              </div>
+              <div id="steps" class="pills"></div>
+            </div>
+          </section>
+          <section id="portrait" class="group">
+            <div class="heading">
+              <h2 data-en="Portrait">人像优化</h2>
+              <small id="personCount"></small>
+            </div>
+            <label class="toggle" id="evenLabel"
+              ><span data-en="Even skin tone">均匀肤色</span
+              ><input type="checkbox" id="evenSkin" checked
+            /></label>
+            <label class="field" id="blushField" hidden
+              ><span data-en="Skin">面部</span
+              ><select id="blush">
+                <option value="even" data-en="Even tone">均匀肤色</option>
+                <option value="remove" data-en="Remove blush">仅去红晕</option>
+                <option value="keep" data-en="Original">保留原色</option>
+              </select></label
+            >
+            <label class="toggle"
+              ><span data-en="Clean up hair">发丝去杂色</span
+              ><input type="checkbox" id="cleanHair" checked
+            /></label>
+            <div id="faceList" hidden></div>
+            <div id="portraitNotice" class="muted" hidden></div>
+          </section>
+        </div>
+        <div id="panelFoot">
+          <div class="pair">
+            <span data-en="Print dimensions">打印尺寸</span><span id="layerCount"></span>
+          </div>
+          <strong id="dims">—</strong>
+          <div id="printHint" hidden></div>
+          <button id="retry" class="outline full" hidden>
+            <i data-icon="reset"></i><span data-en="Recalculate">重新计算</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <i data-icon="printer"></i><b>P3C</b><span>0.4 mm</span><span class="separator"></span
+      ><span id="resolution"></span><span class="spacer"></span><span id="grid"></span
+      ><span class="separator"></span><span id="status" role="status"></span>
+    </footer>
+    <dialog id="comparison">
+      <div class="dialogHead">
+        <h2 data-en="Palette ranking">组合排名</h2>
+        <div class="grow"></div>
+        <button class="outline" id="csv">
+          <i data-icon="export"></i><span data-en="Save CSV">导出 CSV</span></button
+        ><button class="icon" data-close data-tip="关闭|Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="tableScroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-en="Filaments">耗材组合</th>
+              <th data-en="Excluded">未选</th>
+              <th data-en="Mean ΔE">平均 ΔE</th>
+              <th>ΔE ≤ 5</th>
+              <th data-en="Max ΔE">最大 ΔE</th>
+              <th data-en="Colors">预测色数</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </dialog>
+    <dialog id="library">
+      <div class="dialogHead">
+        <i data-icon="spool"></i>
+        <h2 id="profileTitle"></h2>
+        <div class="grow"></div>
+        <button class="icon" data-close data-tip="关闭|Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="dialogBody">
+        <div id="profileIntro"></div>
+        <div id="inventory"></div>
+        <div id="mapping"></div>
+        <div id="report" role="status"></div>
+      </div>
+      <div class="dialogFoot">
+        <button class="link" id="restore" data-en="Reset">恢复默认</button>
+        <div class="grow"></div>
+        <button class="outline" id="import">
+          <i data-icon="folder"></i><span data-en="Import ZIP / JSON">导入 ZIP / JSON</span>
+        </button>
+        <button class="primary" id="commit" data-en="Apply">应用</button>
+      </div>
+    </dialog>
+    <dialog id="help">
+      <div class="dialogHead">
+        <img width="32" height="32" alt="" src="icon.png" />
+        <h2>ChromaRelief</h2>
+        <span id="version"></span>
+        <div class="grow"></div>
+        <button class="icon" data-close data-tip="关闭|Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="dialogBody">
+        <p
+          data-en="Match seven filaments or build a vector relief from CMYKW profiles. Drop an image here, or paste from the clipboard."
+        >
+          从九色中选七色，或使用五色档案生成矢量浮雕。支持拖入和粘贴图片。
+        </p>
+        <div class="shortcuts" id="shortcuts"></div>
+        <p
+          data-en="All processing stays on this device. Preview colors are estimates. Verify your printer, nozzle, filaments and sliced toolpaths in Bambu Studio before printing."
+        >
+          本机离线处理。预览色为预测值，打印前请在 Bambu Studio 核对机器、喷嘴、耗材和切片走线。
+        </p>
+        <small>© 2026 EricHongXDD · GPL-3.0-only</small>
+        <details id="legal">
+          <summary data-en="License and third-party notices">许可协议与第三方声明</summary>
+          <pre id="notices"></pre>
+        </details>
+      </div>
+    </dialog>
+    <div id="drop" hidden><i data-icon="folder"></i><span id="dropText"></span></div>
+  </body>
+</html>

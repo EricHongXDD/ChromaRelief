@@ -1,0 +1,65 @@
+[
+  {
+    "name": "碳墨黑",
+    "en": "Charcoal Black",
+    "id": "CA04015",
+    "hex": "#2F2E30",
+    "td": 0.1
+  },
+  {
+    "name": "棉花白",
+    "en": "Cotton White",
+    "id": "CA04016",
+    "hex": "#F4EFEB",
+    "td": 4.1
+  },
+  {
+    "name": "冰蓝色",
+    "en": "Pastel Ice",
+    "id": "CA04031",
+    "hex": "#A4D0DF",
+    "td": 1.8
+  },
+  {
+    "name": "海魂蓝",
+    "en": "Army Blue",
+    "id": "CA04008",
+    "hex": "#2E4462",
+    "td": 0.1
+  },
+  {
+    "name": "樱花粉",
+    "en": "Sakura Pink",
+    "id": "CA04037",
+    "hex": "#EAADBD",
+    "td": 2.3
+  },
+  {
+    "name": "香蕉黄",
+    "en": "Pastel Banana",
+    "id": "CA04029",
+    "hex": "#F7D475",
+    "td": 3.6
+  },
+  {
+    "name": "薰衣草紫",
+    "en": "Lavender Purple",
+    "id": "CA04022",
+    "hex": "#9572BF",
+    "td": 0.6
+  },
+  {
+    "name": "北极青",
+    "en": "Arctic Teal",
+    "id": "CA04006",
+    "hex": "#61BCC3",
+    "td": 0.6
+  },
+  {
+    "name": "土壤棕",
+    "en": "Earth Brown",
+    "id": "CA04017",
+    "hex": "#7C594A",
+    "td": 0.2
+  }
+]
