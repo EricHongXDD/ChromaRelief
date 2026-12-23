@@ -28,7 +28,7 @@ Use the [SHA-256 list](https://github.com/EricHongXDD/ChromaRelief/releases/late
 3. In **Settings**, pick a grid in millimeters and set the size. Use **Relief** in the right panel to assign heights to connected regions, or keep the plate flat. The flat face-down option mirrors the design for printing against the bed.
 4. **Export 3MF**, open it as a project in Bambu Studio and check the printer, nozzle, filament mapping, layer sequence, printable area and prime tower. Slice and inspect the toolpaths before printing.
 
-The project targets the Bambu Lab P3C with a 0.4 mm nozzle. Match supports 3–10 color layers and a footprint up to 210 × 120 mm with space for the tower. Pixel-only grids are for previews. Export requires at least 0.08 mm layers. Locally recognized system presets depend on the Bambu Studio version. Reselect your installed P3C preset if prompted.
+The project targets the Bambu Lab P3C with a 0.4 mm nozzle. Match uses an approximate search for 7–10 color layers. It supports 3–10 color layers and a footprint up to 210 × 120 mm with space for the tower. Pixel-only grids are for previews. Export requires at least 0.08 mm layers. Locally recognized system presets depend on the Bambu Studio version. Reselect your installed P3C preset if prompted.
 
 ## Vector relief
 

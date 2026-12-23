@@ -22,7 +22,7 @@ jobs:
           - {target: linux-x64, runner: ubuntu-24.04, goarch: x64, python: python3}
           - {target: linux-arm64, runner: ubuntu-24.04-arm, goarch: arm64, python: python3}
           - {target: macos-x64, runner: macos-15-intel, goarch: x64, python: python3}
-          - {target: macos-arm64, runner: macos-15, goarch: arm64, python: python3}
+          - {target: macos-arm64, runner: macos-26, goarch: arm64, python: python3}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
