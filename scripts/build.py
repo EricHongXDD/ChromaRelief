@@ -113,8 +113,30 @@ def dmg(stage, program, out, version):
     run('plutil', '-lint', contents / 'Info.plist')
     run('codesign', '--force', '--sign', '-', bundle)
     run('codesign', '--verify', '--deep', '--strict', bundle)
-    (image / 'Applications').symlink_to('/Applications', target_is_directory=True)
-    run('hdiutil', 'create', '-ov', '-srcfolder', image, '-volname', 'ChromaRelief', '-format', 'UDZO', out)
+    make_disk_image(stage, bundle, out)
+
+
+def make_disk_image(stage, bundle, out):
+    # 嵌入模型的可执行文件在 APFS 上可能含稀疏块。以逻辑大小计算容量，
+    # 给 HFS+ 的目录、元数据和分配块留出余量，然后再转为压缩只读镜像。
+    used = sum(p.stat().st_size for p in bundle.rglob('*') if p.is_file())
+    capacity = max(192, (used + (1 << 20) - 1) // (1 << 20) + 96)
+    disk = stage / 'writable.dmg'
+    run('hdiutil', 'create', '-size', f'{capacity}m', '-fs', 'HFS+', '-volname', 'ChromaRelief', disk)
+    attached = plistlib.loads(subprocess.check_output(
+        ['hdiutil', 'attach', '-plist', '-nobrowse', '-noautoopen', disk]))
+    volume = next(Path(x['mount-point']) for x in attached['system-entities'] if x.get('mount-point'))
+    try:
+        installed = volume / bundle.name
+        run('ditto', bundle, installed)
+        (volume / 'Applications').symlink_to('/Applications', target_is_directory=True)
+        run('codesign', '--verify', '--deep', '--strict', installed)
+        executable = Path('Contents/MacOS/ChromaRelief')
+        if (bundle / executable).read_bytes() != (installed / executable).read_bytes():
+            raise ValueError('Unexpected application in macOS package')
+    finally:
+        run('hdiutil', 'detach', volume)
+    run('hdiutil', 'convert', disk, '-format', 'UDZO', '-ov', '-o', out)
     run('hdiutil', 'verify', out)
 
 
