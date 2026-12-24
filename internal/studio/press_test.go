@@ -33,6 +33,7 @@ func TestPrintBench(t *testing.T) {
 	o.RemoveBlush = os.Getenv("CHROMARELIEF_NO_BLUSH") == "1"
 	o.EvenSkin = os.Getenv("CHROMARELIEF_EVEN_SKIN") == "1"
 	o.CleanHair = os.Getenv("CHROMARELIEF_CLEAN_HAIR") == "1"
+	o.BoostBlueGreen = os.Getenv("CHROMARELIEF_BOOST_BLUE_GREEN") == "1"
 	for i, f := range officialSet[:5] {
 		name := "palette-" + f.ID + ".zip"
 		b, err := os.ReadFile(filepath.Join(dir, name))

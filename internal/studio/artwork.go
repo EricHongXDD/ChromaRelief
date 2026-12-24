@@ -292,7 +292,8 @@ func artwork(ctx context.Context, im image.Image, o printStyle) (PrintPlan, erro
 		return p, errors.New("请缩小长边，给擦料塔留出空间")
 	}
 	var b swatchBook
-	img := softenPicture(samplePicture(im, w, h), w, mm)
+	raw := samplePicture(im, w, h)
+	img := softenPicture(raw, w, mm)
 	hints := guideMap(o.Layout, w, h)
 	if o.Depth != 0 {
 		var e error
@@ -336,6 +337,15 @@ func artwork(ctx context.Context, im image.Image, o printStyle) (PrintPlan, erro
 	if portrait != nil && len(portrait.people) > 0 {
 		if e := paint.optimizePortraits(ctx, portrait, img, b, o); e != nil {
 			return p, e
+		}
+		b.inks = paint.inks
+	}
+	if o.BoostBlueGreen && o.Depth == 10 {
+		if o.Layout == 2 && r.Dx() == 2*w && r.Dy() == 2*h {
+			sampleBoostReference(raw, im)
+		}
+		if err := paint.boostBlueGreen(ctx, raw, hints, portrait, b, o); err != nil {
+			return p, err
 		}
 		b.inks = paint.inks
 	}

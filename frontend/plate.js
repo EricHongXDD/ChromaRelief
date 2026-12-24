@@ -11,6 +11,7 @@ function plateSettings() {
   return {
     Excluded: excluded,
     CleanHair: $('cleanHair').checked,
+    BoostBlueGreen: $('depth').value === '10' && $('boostBlueGreen').checked,
     EvenSkin: $('blush').value === 'even',
     RemoveBlush: $('blush').value !== 'keep',
     Depth: +$('depth').value,
@@ -223,9 +224,14 @@ $('layer').oninput = () => {
 };
 for (const id of ['long', 'layout', 'depth', 'pitch', 'merge'])
   $(id).onchange = () => {
+    if (id === 'depth' && $('depth').value !== '10') $('boostBlueGreen').checked = false;
     if (['long', 'layout', 'pitch'].includes(id)) excluded = 0;
     refreshPlate();
   };
+$('boostBlueGreen').onchange = () => {
+  if ($('boostBlueGreen').checked) $('depth').value = '10';
+  refreshPlate();
+};
 $('long').oninput = () => {
   $('export').disabled = true;
 };
@@ -238,6 +244,7 @@ $('plateReset').onclick = () => {
     );
   }
   $('cleanHair').checked = true;
+  $('boostBlueGreen').checked = false;
   excluded = 0;
   initPlate();
   refreshPlate();
