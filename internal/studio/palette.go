@@ -33,6 +33,8 @@ type printStyle struct {
 	Grain       float64
 	Merge       float64
 	Profiles    [5]*Profile
+
+	BoostBlueGreen bool
 }
 type swatchBook struct {
 	inks                           []finish

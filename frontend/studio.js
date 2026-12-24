@@ -173,10 +173,11 @@ function rerun() {
   else analyze();
 }
 function filename() {
+  const palette = plate?.settings?.BoostBlueGreen ? 'CMYKW-Gold-BlueGreen' : 'CMYKW-Gold';
   return (
     (sample ? 'ChromaRelief' : imageName.replace(/\.[^.]+$/, '')) +
     '-' +
-    (vector ? 'CMYKW-Gold' : regions.on ? 'Relief' : '7C')
+    (vector ? palette : regions.on ? 'Relief' : '7C')
   );
 }
 
