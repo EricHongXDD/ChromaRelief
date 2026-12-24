@@ -34,7 +34,8 @@ type printStyle struct {
 	Merge       float64
 	Profiles    [5]*Profile
 
-	BoostBlueGreen bool
+	ColorStrategy  string
+	BoostBlueGreen bool // 兼容旧版请求
 }
 type swatchBook struct {
 	inks                           []finish
@@ -44,6 +45,11 @@ type swatchBook struct {
 }
 
 func (o printStyle) check() error {
+	switch o.ColorStrategy {
+	case "", "standard", "protect", "jade":
+	default:
+		return errors.New("未知的叠色策略")
+	}
 	if o.Depth != 0 && o.Depth != 5 && o.Depth != 10 {
 		return errors.New("人物叠色仅支持 5 或 10 层")
 	}

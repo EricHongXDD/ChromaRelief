@@ -9,17 +9,23 @@ import (
 // 限制原稿色差与明度变化，避免把肤色、金色和高光一并染色。
 func (p *painter) boostCoolPatches(ctx context.Context, src []uint32, hints []hint, portrait *portraitMap, b swatchBook, o printStyle) error {
 	candidates := p.hairInks(o, b, hairStyle{shades: "YCW CCCYW CYKW YCWK YCKK YCKKK CCMCW MCCCCW CMCWW CCMCK CMCKK CCCWK MMC"})
+	return p.adjustPatches(ctx, src, hints, portrait, o, func(k int) bool {
+		c := p.inks[k].lab
+		return c[1] <= -6 || c[2] <= -10
+	}, func(k int, target Vec, _ []int) int {
+		return p.coolInk(k, target, candidates)
+	})
+}
+
+// 整个连通色块只选一次配方，不在色块内重新划分轮廓。
+func (p *painter) adjustPatches(ctx context.Context, src []uint32, hints []hint, portrait *portraitMap, o printStyle, accept func(int) bool, choose func(int, Vec, []int) int) error {
 	seen := make([]bool, len(src))
 	var q []int
 	for start, k := range p.colors {
 		if start%16384 == 0 && ctx.Err() != nil {
 			return ctx.Err()
 		}
-		if seen[start] || p.inks[k].zone != 1 {
-			continue
-		}
-		old := p.inks[k].lab
-		if old[1] > -6 && old[2] > -10 {
+		if seen[start] || p.inks[k].zone != 1 || !accept(k) {
 			continue
 		}
 		seen[start] = true
@@ -31,7 +37,7 @@ func (p *painter) boostCoolPatches(ctx context.Context, src []uint32, hints []hi
 				return ctx.Err()
 			}
 			i := q[j]
-			if hints[i]&(eye|mouth) != 0 || p.special[i] == 2 {
+			if hints[i]&(eye|mouth) != 0 || p.special[i] == 2 || o.ColorStrategy == "protect" && p.special[i] != 0 {
 				eligible = false
 			}
 			if portrait != nil && i < len(portrait.labels) {
@@ -59,7 +65,7 @@ func (p *painter) boostCoolPatches(ctx context.Context, src []uint32, hints []hi
 		for c := range sum {
 			sum[c] /= float64(len(q))
 		}
-		pick := p.coolInk(k, sum, candidates)
+		pick := choose(k, sum, q)
 		if pick != k {
 			for _, i := range q {
 				p.colors[i] = pick

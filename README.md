@@ -46,7 +46,11 @@ You can also put `palette-18600.zip` and the four other matching `palette-<ID>.z
 
 **Portrait** can even out skin and suppress hair speckles in photos and illustrations. Review the mask and disable individual faces when needed. Segmentation can miss stylized faces or fine lines. A display cannot predict metallic reflections, surface texture or an exact printed color. Try a small swatch before a long print.
 
-**Boost blues & greens** in Vector relief is off by default. Turning it on selects 10 color layers. Selecting 5 layers or resetting the panel turns it off. The preview and 3MF export use the same updated filament stacks. On other artwork, the solver evaluates connected blue and green patches and keeps the original stack when no suitable alternative is available.
+Choose a **Color strategy** in Vector relief. The preview and 3MF export use the same filament stacks.
+
+- **Standard** keeps the original solver output and is the default.
+- **Reduce black masking** works across hues at both 5 and 10 layers. When measured profiles predict that a patch containing translucent black will look too dark or muted, the solver tries moving black deeper, using fewer black layers, or strengthening the colors underneath. A replacement must reduce predicted ΔE00 for the patch’s mean color and pass shadow checks. Each layer uses only filaments already present there. The backing, pure black outlines, marked facial features and silk gold stay intact. Some patches may remain unchanged.
+- **Boost blues & greens** keeps the previous targeted recipes. Selecting it switches to 10 layers. Switching back to 5 layers restores Standard.
 
 To reproduce the green hair and blue clothing on *Spring Festival*, use the original 3124 × 4500 image, the Spring Festival layout, a 240 mm long edge, Fine sampling, Balanced merging, Even tone and Clean up hair. Then enable Boost blues & greens. Dark blues may look richer while some shadows differ slightly more from the source.
 
