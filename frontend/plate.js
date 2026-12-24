@@ -12,6 +12,7 @@ function plateSettings() {
     Excluded: excluded,
     CleanHair: $('cleanHair').checked,
     ColorStrategy: $('colorStrategy').value,
+    Compensation: calibration.active(+$('depth').value),
     EvenSkin: $('blush').value === 'even',
     RemoveBlush: $('blush').value !== 'keep',
     Depth: +$('depth').value,
@@ -39,6 +40,8 @@ function plateMaterials() {
       ? t('5 份档案 · PLA Silk+ 13405 独立铺料', '5 profiles · Separate Silk+ Gold 13405')
       : t('已导入 ' + n + ' / 5 份 0.08 mm 耗材档案', n + ' / 5 profiles at 0.08 mm');
   $('plateState').classList.toggle('warn', n !== 5);
+  if (calibration.active(+$('depth').value))
+    $('plateState').textContent += t(' · 已补偿', ' · Corrected');
   $('addProfiles').hidden = n === 5;
 }
 function initPlate() {
@@ -227,10 +230,12 @@ for (const id of ['long', 'layout', 'depth', 'pitch', 'merge'])
     if (id === 'depth' && $('depth').value !== '10' && $('colorStrategy').value === 'jade')
       $('colorStrategy').value = 'standard';
     if (['long', 'layout', 'pitch'].includes(id)) excluded = 0;
+    if (id === 'depth') plateMaterials();
     refreshPlate();
   };
 $('colorStrategy').onchange = () => {
   if ($('colorStrategy').value === 'jade') $('depth').value = '10';
+  plateMaterials();
   refreshPlate();
 };
 $('long').oninput = () => {

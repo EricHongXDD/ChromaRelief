@@ -10,6 +10,7 @@
     <title>ChromaRelief</title>
     <link rel="icon" href="icon.png" />
     <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="calibration.css" />
     <script defer src="icons.js"></script>
     <script defer src="relight.js"></script>
     <script defer src="studio.js"></script>
@@ -17,6 +18,7 @@
     <script defer src="inventory.js"></script>
     <script defer src="plate.js"></script>
     <script defer src="profiles.js"></script>
+    <script defer src="calibration.js"></script>
     <script defer src="portraits.js"></script>
     <script defer src="start.js"></script>
   </head>
@@ -64,6 +66,9 @@
         <hr />
         <button id="materials" data-tip="管理 Lumina 耗材档案|Manage Lumina profiles">
           <i data-icon="spool"></i><span data-en="Filament">耗材库</span>
+        </button>
+        <button id="calibrate" data-tip="P3C 颜色校准|P3C color calibration">
+          <i data-icon="calibration"></i><span data-en="Calibrate">颜色校准</span>
         </button>
         <div class="grow"></div>
         <button id="demo" class="solo" data-tip="打开示例|Open sample">
@@ -521,6 +526,52 @@
           <i data-icon="folder"></i><span data-en="Import ZIP / JSON">导入 ZIP / JSON</span>
         </button>
         <button class="primary" id="commit" data-en="Apply">应用</button>
+      </div>
+    </dialog>
+    <dialog id="calibration">
+      <div class="dialogHead">
+        <i data-icon="calibration"></i><h2 data-en="Color calibration">颜色校准</h2>
+        <small>P3C · 0.4 mm · PLA Palette</small><div class="grow"></div>
+        <button class="icon" data-close data-tip="关闭|Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="dialogBody">
+        <div class="calMode">
+          <button id="rollTab" data-en="1 · Single spool">1 · 单卷标定</button>
+          <button id="mixTab" data-en="2 · Mixed colors">2 · 混色补偿</button>
+          <button id="archiveTab" data-en="Profiles">校准档案</button>
+        </div>
+        <div id="calWork">
+          <div class="calBar">
+            <select id="cardType" aria-label="P3C"></select>
+            <button class="outline" id="saveCard" data-en="Export card 3MF">生成色卡 3MF</button>
+            <div class="grow"></div>
+            <button class="primary" id="readCard" data-en="Open photo">上传实拍照片</button>
+            <input id="cardFile" type="file" accept="image/png,image/jpeg" hidden />
+          </div>
+          <div class="calContent">
+            <div id="cardFrame"><canvas id="cardCanvas"></canvas></div>
+            <div>
+              <h3 id="calName"></h3>
+              <p id="calGuide"></p>
+              <div id="calStats"></div>
+              <div id="calGrid"></div>
+              <p id="calInfo"></p>
+              <button class="link" id="manualCard" hidden data-en="Mark four centers manually">手动定位四角</button>
+            </div>
+          </div>
+        </div>
+        <div id="calArchive" hidden>
+          <div class="calBar"><strong data-en="Active profiles">当前档案</strong><div class="grow"></div>
+            <button class="outline" id="backupCal" data-en="Back up JSON">备份 JSON</button>
+            <button class="outline" id="restoreCal" data-en="Restore JSON">恢复 JSON</button>
+            <input id="calJSON" type="file" accept=".json" hidden />
+          </div>
+          <div id="calList"></div>
+        </div>
+      </div>
+      <div class="dialogFoot">
+        <span id="calStatus" role="status"></span><div class="grow"></div>
+        <button class="primary" id="applyCal" data-en="Apply profile" disabled>应用档案</button>
       </div>
     </dialog>
     <dialog id="help">

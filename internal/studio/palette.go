@@ -22,17 +22,18 @@ var officialSet = []Filament{
 }
 
 type printStyle struct {
-	RemoveBlush bool
-	EvenSkin    bool
-	CleanHair   bool
-	Excluded    uint32
-	PreviewKey  string
-	Depth       int
-	Long        float64
-	Layout      int
-	Grain       float64
-	Merge       float64
-	Profiles    [5]*Profile
+	RemoveBlush  bool
+	EvenSkin     bool
+	CleanHair    bool
+	Excluded     uint32
+	PreviewKey   string
+	Depth        int
+	Long         float64
+	Layout       int
+	Grain        float64
+	Merge        float64
+	Profiles     [5]*Profile
+	Compensation *Compensation
 
 	ColorStrategy  string
 	BoostBlueGreen bool // 兼容旧版请求
@@ -61,6 +62,9 @@ func (o printStyle) check() error {
 			return fmt.Errorf("需要 %s 的 0.08 mm 实测档案", officialSet[i].Name)
 		}
 	}
+	if o.Compensation != nil && !o.Compensation.matches(o) {
+		return errors.New("混色补偿与当前五色档案或层数不匹配")
+	}
 	return nil
 }
 
@@ -87,7 +91,11 @@ func (o printStyle) reflectance(steps []int, seq string) uint32 {
 		floor := black[j] * .5
 		c[j] = min(1., max(0., (v-floor)/max(.01, white[j]-floor)))
 	}
-	return srgb(c)
+	rgb := srgb(c)
+	if o.Compensation != nil && len(seq) == len(o.colorSupport())+o.Depth && strings.HasPrefix(seq, o.colorSupport()) {
+		return o.Compensation.predict(rgb, seq[len(o.colorSupport()):])
+	}
+	return rgb
 }
 
 func (o printStyle) book() swatchBook {

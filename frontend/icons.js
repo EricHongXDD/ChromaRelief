@@ -1,6 +1,7 @@
 'use strict';
 // 共用 24 单位图标网格，颜色由控件的状态决定。
 const shapes = {
+  calibration: 'M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 7h10v10H7zM7 12h10M12 7v10',
   folder: 'M3 7V5a1 1 0 0 1 1-1h5l2.5 2.5H20a1 1 0 0 1 1 1V10M3 7v12a1 1 0 0 0 1 1h15l3-10H6l-3 9',
   export: 'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
   photo:
