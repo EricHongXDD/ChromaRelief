@@ -173,7 +173,8 @@ function rerun() {
   else analyze();
 }
 function filename() {
-  const palette = plate?.settings?.BoostBlueGreen ? 'CMYKW-Gold-BlueGreen' : 'CMYKW-Gold';
+  const suffix = { jade: '-BlueGreen', protect: '-Protect' }[plate?.settings?.ColorStrategy] || '';
+  const palette = 'CMYKW-Gold' + suffix;
   return (
     (sample ? 'ChromaRelief' : imageName.replace(/\.[^.]+$/, '')) +
     '-' +

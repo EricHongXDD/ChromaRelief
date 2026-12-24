@@ -11,7 +11,7 @@ function plateSettings() {
   return {
     Excluded: excluded,
     CleanHair: $('cleanHair').checked,
-    BoostBlueGreen: $('depth').value === '10' && $('boostBlueGreen').checked,
+    ColorStrategy: $('colorStrategy').value,
     EvenSkin: $('blush').value === 'even',
     RemoveBlush: $('blush').value !== 'keep',
     Depth: +$('depth').value,
@@ -224,19 +224,20 @@ $('layer').oninput = () => {
 };
 for (const id of ['long', 'layout', 'depth', 'pitch', 'merge'])
   $(id).onchange = () => {
-    if (id === 'depth' && $('depth').value !== '10') $('boostBlueGreen').checked = false;
+    if (id === 'depth' && $('depth').value !== '10' && $('colorStrategy').value === 'jade')
+      $('colorStrategy').value = 'standard';
     if (['long', 'layout', 'pitch'].includes(id)) excluded = 0;
     refreshPlate();
   };
-$('boostBlueGreen').onchange = () => {
-  if ($('boostBlueGreen').checked) $('depth').value = '10';
+$('colorStrategy').onchange = () => {
+  if ($('colorStrategy').value === 'jade') $('depth').value = '10';
   refreshPlate();
 };
 $('long').oninput = () => {
   $('export').disabled = true;
 };
 $('plateReset').onclick = () => {
-  for (const id of ['layout', 'depth', 'pitch', 'merge', 'blush']) {
+  for (const id of ['layout', 'depth', 'pitch', 'merge', 'blush', 'colorStrategy']) {
     const el = $(id);
     el.selectedIndex = Math.max(
       0,
@@ -244,7 +245,6 @@ $('plateReset').onclick = () => {
     );
   }
   $('cleanHair').checked = true;
-  $('boostBlueGreen').checked = false;
   excluded = 0;
   initPlate();
   refreshPlate();

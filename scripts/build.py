@@ -1,12 +1,14 @@
 """在目标系统生成 ChromaRelief 桌面程序，按需测试并打包。"""
 
 import argparse
+import errno
 import os
 import plistlib
 import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import prepare_runtime as runtime
@@ -116,6 +118,18 @@ def dmg(stage, program, out, version):
     make_disk_image(stage, bundle, out)
 
 
+def detach_volume(volume):
+    # 签名校验后系统可能短暂占用卷。只重试繁忙错误，不强制弹出。
+    for attempt in range(4):
+        try:
+            run('hdiutil', 'detach', volume)
+            return
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode != errno.EBUSY or attempt == 3:
+                raise
+            time.sleep(2 ** attempt)
+
+
 def make_disk_image(stage, bundle, out):
     # 嵌入模型的可执行文件在 APFS 上可能含稀疏块。以逻辑大小计算容量，
     # 给 HFS+ 的目录、元数据和分配块留出余量，然后再转为压缩只读镜像。
@@ -135,7 +149,7 @@ def make_disk_image(stage, bundle, out):
         if (bundle / executable).read_bytes() != (installed / executable).read_bytes():
             raise ValueError('Unexpected application in macOS package')
     finally:
-        run('hdiutil', 'detach', volume)
+        detach_volume(volume)
     run('hdiutil', 'convert', disk, '-format', 'UDZO', '-ov', '-o', out)
     run('hdiutil', 'verify', out)
 

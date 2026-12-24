@@ -340,7 +340,12 @@ func artwork(ctx context.Context, im image.Image, o printStyle) (PrintPlan, erro
 		}
 		b.inks = paint.inks
 	}
-	if o.BoostBlueGreen && o.Depth == 10 {
+	if o.ColorStrategy == "protect" && o.Depth != 0 {
+		if err := paint.protectColor(ctx, raw, hints, portrait, b, o); err != nil {
+			return p, err
+		}
+		b.inks = paint.inks
+	} else if o.Depth == 10 && (o.ColorStrategy == "jade" || o.ColorStrategy == "" && o.BoostBlueGreen) {
 		if o.Layout == 2 && r.Dx() == 2*w && r.Dy() == 2*h {
 			sampleBoostReference(raw, im)
 		}
