@@ -1,0 +1,109 @@
+#calibration {
+  width: min(900px, 94vw);
+}
+#calibration small,
+#calibration p,
+#calStatus {
+  color: var(--secondary);
+  font-size: 13px;
+}
+#calibration p {
+  line-height: 1.65;
+  margin: 8px 0;
+}
+#calibration h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.calMode,
+.calBar,
+#calList > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calMode {
+  width: max-content;
+  background: var(--subtle);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 3px;
+}
+.calMode button[aria-pressed='true'] {
+  background: var(--surface);
+  box-shadow: var(--lift);
+  color: var(--accent);
+}
+.calBar {
+  margin: 16px 0;
+}
+#cardType {
+  width: 210px;
+}
+.calContent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+#cardFrame {
+  background: var(--subtle);
+  border-radius: 12px;
+  height: clamp(270px, 41vh, 382px);
+  overflow: hidden;
+}
+#cardCanvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#calGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin: 10px 0;
+}
+#calGrid button {
+  height: clamp(20px, 3vh, 31px);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  min-width: 0;
+  padding: 0;
+}
+#calGrid button:focus {
+  outline: 2px solid var(--accent);
+}
+#calStats {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--accent);
+}
+#calStatus {
+  max-width: 80%;
+}
+#calStatus.warn {
+  color: var(--warn);
+}
+#calList > div {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+#calList strong {
+  min-width: 134px;
+}
+#calList small {
+  overflow-wrap: anywhere;
+}
+#calibration .dialogBody {
+  min-height: 280px;
+}
+#calibration .dialogFoot {
+  min-height: 68px;
+}
+#calibration button {
+  flex-shrink: 0;
+}
+#calibration .grow {
+  flex: 1;
+}

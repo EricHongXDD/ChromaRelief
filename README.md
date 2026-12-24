@@ -54,6 +54,17 @@ Choose a **Color strategy** in Vector relief. The preview and 3MF export use the
 
 To reproduce the green hair and blue clothing on *Spring Festival*, use the original 3124 × 4500 image, the Spring Festival layout, a 240 mm long edge, Fine sampling, Balanced merging, Even tone and Clean up hair. Then enable Boost blues & greens. Dark blues may look richer while some shadows differ slightly more from the source.
 
+## P3C color calibration
+
+Back up your JSON in **Calibrate → Profiles** first. Cards use the P3C, 0.4 mm nozzles and five Bambu PLA Palette filaments. Silk+ Gold stays separate. If you already have all five profiles, you can start with step 2.
+
+1. **Single spool**. Export a 100 × 100 mm 3MF per spool. Two ramps of 18 patches on white and translucent black estimate reflectance E and attenuation k per channel. If starting from scratch, measure and apply all five profiles.
+2. **Mixed colors**. Print the card for your artwork's depth (5 or 10 layers). Thirty patches fit the correction. The final column of six measures mean ΔE00 between predicted and photographed colors. Lower is better. The app blocks corrections that fail to improve validation or have excessive initial error. Only a matching depth and five matching profiles activate the correction.
+
+Open each card as a project in Bambu Studio, keep the original scale and variable layer heights, and check the filament mapping. Photograph the coded side straight on under diffuse light. Lock exposure and white balance, disable filters and include the white border and four black squares. Open one JPEG or PNG at a time. If needed, click the four large black centers clockwise starting at any corner.
+
+Photos are processed locally using the card border as a relative white reference. Lighting, camera processing and glare affect measurements. Check the result on a test print. After applying, preview and export a new 3MF in Vector relief. Existing files stay unchanged. Profiles lets you disable each correction separately or restore a backup.
+
 ## Shortcuts
 
 | Action | Windows / Linux | macOS |

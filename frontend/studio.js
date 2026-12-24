@@ -174,7 +174,7 @@ function rerun() {
 }
 function filename() {
   const suffix = { jade: '-BlueGreen', protect: '-Protect' }[plate?.settings?.ColorStrategy] || '';
-  const palette = 'CMYKW-Gold' + suffix;
+  const palette = 'CMYKW-Gold' + suffix + (plate?.settings?.Compensation ? '-Cal' : '');
   return (
     (sample ? 'ChromaRelief' : imageName.replace(/\.[^.]+$/, '')) +
     '-' +

@@ -203,6 +203,35 @@ func (d *Desktop) ReadProfile(name, data string) (studio.Imports, error) {
 	return studio.ReadProfile(filepath.Base(name), b)
 }
 
+func (d *Desktop) Calibrate(data, settings string) (studio.CalibrationResult, error) {
+	b, err := decode(data, 18<<20)
+	if err != nil {
+		return studio.CalibrationResult{}, err
+	}
+	return studio.Calibrate(b, []byte(settings))
+}
+
+func (d *Desktop) SaveCard(card int, name string) (string, error) {
+	path, err := d.chooseDestination(name, name, ".3mf")
+	if err != nil || path == "" {
+		return "", err
+	}
+	err = writeOutput(d.ctx, path, func(w io.Writer) error { return studio.WriteCalibration(d.ctx, w, card) })
+	return filepath.Base(path), err
+}
+
+func (d *Desktop) SaveCalibration(data string) (string, error) {
+	if len(data) > 1<<20 || !json.Valid([]byte(data)) {
+		return "", errors.New("无效的校准档案")
+	}
+	path, err := d.chooseDestination("ChromaRelief", "P3C-CMYKW.json", ".json")
+	if err != nil || path == "" {
+		return "", err
+	}
+	err = writeOutput(d.ctx, path, func(w io.Writer) error { _, e := io.WriteString(w, data); return e })
+	return filepath.Base(path), err
+}
+
 func readLimited(path string, maxSize int64) ([]byte, error) {
 	f, e := os.Open(path)
 	if e != nil {
